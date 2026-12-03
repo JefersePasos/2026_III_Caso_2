@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "ct6zlvnl4GY=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\pasos deyvin\\Downloads\\Programacion Avanzada Web\\Caso de estudio 2\\2026_III_Caso_2\\CP2.Architecture\\CP2.Architecture.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\pasos deyvin\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\9.0.23\\microsoft.windowsdesktop.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\pasos deyvin\\.nuget\\packages\\microsoft.netcore.app.ref\\9.0.23\\microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\pasos deyvin\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\9.0.23\\microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512"
+  ],
+  "logs": []
+}
