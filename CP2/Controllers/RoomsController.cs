@@ -1,7 +1,9 @@
 using CP2.Architecture;
 using CP2.Core;
+using CP2.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace CP2.Controllers
 {
@@ -138,6 +140,7 @@ namespace CP2.Controllers
             await Task.CompletedTask;
             return View();
         }
+        /*
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -148,6 +151,86 @@ namespace CP2.Controllers
 
             var isSolved = await roomsBusiness.SolutionRoom4Async(x);
             MarkRoomAsSolved(4, isSolved);
+            if (isSolved)
+            {
+                UnlockNextRoom(5);
+                return RedirectToAction("Room5");
+            }
+
+            return View();
+        }
+        */
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Room4(string x)
+        {
+            if (AmIAdmin(room: 4, unlockRoom: 5, out ActionResult result))
+            {
+                return RedirectToAction("Room5");
+            }
+
+            if (string.IsNullOrWhiteSpace(x))
+            {
+                return View();
+            }
+
+            PuzzleViewModel? puzzle;
+
+            try
+            {
+                puzzle = JsonSerializer.Deserialize<PuzzleViewModel>(
+                    x,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+            }
+            catch (JsonException)
+            {
+                return View();
+            }
+
+            if (puzzle is null ||
+                puzzle.Rows != 25 ||
+                puzzle.Columns != 25 ||
+                puzzle.FoundWords is null ||
+                puzzle.FoundWords.Count != 4)
+            {
+                return View();
+            }
+
+            foreach (var palabra in puzzle.FoundWords)
+            {
+                if (palabra is null ||
+                    palabra.Start is null ||
+                    palabra.End is null ||
+                    string.IsNullOrWhiteSpace(palabra.Word) ||
+                    string.IsNullOrWhiteSpace(palabra.Start.Column) ||
+                    string.IsNullOrWhiteSpace(palabra.End.Column))
+                {
+                    return View();
+                }
+
+                palabra.Word = palabra.Word.Trim().ToUpperInvariant();
+
+                palabra.Start.Column =
+                    palabra.Start.Column.Trim().ToUpperInvariant();
+
+                palabra.End.Column =
+                    palabra.End.Column.Trim().ToUpperInvariant();
+            }
+
+            // El modelo existente construye el formato:
+            // PALABRA filaInicial columnaInicial filaFinal columnaFinal
+            // Las cuatro entradas quedan separadas por comas.
+            string respuesta = puzzle.ToString();
+
+            var isSolved =
+                await roomsBusiness.SolutionRoom4Async(respuesta);
+
+            MarkRoomAsSolved(4, isSolved);
+
             if (isSolved)
             {
                 UnlockNextRoom(5);
