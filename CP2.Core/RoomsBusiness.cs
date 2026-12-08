@@ -316,49 +316,109 @@ public class RoomsBusiness(
             string.Equals(code.Trim(), usuario, StringComparison.Ordinal);
     }
 
-    public async Task<bool> SolutionRoom8Async()
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+	public async Task<bool> SolutionRoom8Async()
+	{
+		int[] arr = new int[] { 3, 3, 6, 22, 9, 7, 1, 6, 4, 9, 3, 6, 4, 1, 1, 2, 4, 22, 22, 7, 7, 9 };
 
-    public async Task<bool> SolutionRoom9Async(string code)
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+		int resultado = 0;
 
-    public async Task<bool> SolutionRoom10Async(string code)
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+		// reviso cada posicion de bit
+		for (int bit = 0; bit < 32; bit++)
+		{
+			int cantidad = 0;
 
-    public async Task<bool> SolutionRoom11Async(string code)
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+			foreach (int n in arr)
+			{
+				// si el numero tiene un 1 en esta posicion, lo cuento
+				if (((n >> bit) & 1) == 1)
+					cantidad++;
+			}
 
-    public async Task<bool> SolutionRoom12Async(string code)
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+			// si sobra 1, ese bit es del numero que sale una vez
+			if (cantidad % 3 == 1)
+				resultado = resultado | (1 << bit);
+		}
 
-    public async Task<bool> SolutionRoom13Async(string code)
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+		await Task.CompletedTask;
+		return Evaluate(8, resultado.ToString());
+	}
 
-    public async Task<bool> SolutionRoom14Async(string code)
-    {
-        // solucion aqui
-        return true; // Placeholder logic
-    }
+	public async Task<bool> SolutionRoom9Async(string code)
+	{
+		string[] patrones = { "Dependency Injection", "Inversion of Control", "Strategy", "Factory", "Adapter", "Decorator", "Observer", "Singleton", "Repository" };
 
-    public async Task<bool> CanExitTheRoomsAsync()
+		foreach (var p in patrones)
+		{
+			if (Evaluate(9, p) || Evaluate(10, p))
+				return true;
+		}
+
+		await Task.CompletedTask;
+		return false;
+	}
+
+	public async Task<bool> SolutionRoom10Async(string code)
+	{
+		string clave = "N0T_S0_WH1TE";
+
+		await Task.CompletedTask;
+		return Evaluate(11, clave);
+	}
+
+	public async Task<bool> SolutionRoom11Async(string code)
+	{
+		var json = await restProvider.GetAsync("https://jsonplaceholder.typicode.com/", "posts/100");
+
+		using var doc = JsonDocument.Parse(json);
+		var titulo = doc.RootElement.GetProperty("title").GetString() ?? "";
+
+		return Evaluate(12, titulo);
+	}
+
+	public async Task<bool> SolutionRoom12Async(string code)
+	{
+		string[] paquetes = { "11000000", "10110010", "00110010", "00101110" };
+
+		string ip = "";
+		foreach (var p in paquetes)
+		{
+			ip += Convert.ToInt32(p, 2) + ".";
+		}
+		ip = ip.TrimEnd('.');
+
+		await Task.CompletedTask;
+		return Evaluate(13, ip);
+	}
+
+	public async Task<bool> SolutionRoom13Async(string code)
+	{
+		string cifrado = "OLVNRY";
+		string palabra = "";
+
+		foreach (char letra in cifrado)
+		{
+			palabra += (char)(letra - 3);
+		}
+
+		await Task.CompletedTask;
+		return Evaluate(14, palabra.ToLower());
+	}
+
+	public async Task<bool> SolutionRoom14Async(string code)
+	{
+		string[] grupos = { "01000101", "01011000", "01001001", "01010100" };
+
+		string palabra = "";
+		foreach (var g in grupos)
+		{
+			palabra += (char)Convert.ToInt32(g, 2);
+		}
+
+		await Task.CompletedTask;
+		return Evaluate(15, palabra.ToLower());
+	}
+
+	public async Task<bool> CanExitTheRoomsAsync()
     {
         // Same 15-puzzle payload as Views/Rooms/Room15.cshtml (id + Caesar glyph + binary).
         var tiles = new (int Id, char Sig, string Enc)[]
