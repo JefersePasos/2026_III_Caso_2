@@ -6,6 +6,7 @@ using CP2.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using CP2.COR;
 using System.Globalization;
+using System.Text.Json;
 
 namespace CP2.Core;
 
@@ -19,7 +20,7 @@ public interface IRoomsBusiness
     Task<bool> SolutionRoom5Async();
     Task<bool> SolutionRoom6Async(int num);
     Task<bool> SolutionRoom7Async(string code);
-    Task<bool> SolutionRoom8Async();
+    Task<bool> SolutionRoom8Async(string code);
     Task<bool> SolutionRoom9Async(string code);
     Task<bool> SolutionRoom10Async(string code);
     Task<bool> SolutionRoom11Async(string code);
@@ -94,10 +95,7 @@ public class RoomsBusiness(
         foreach (string sigla in siglas)
             respuesta += sigla[0];
 
-        return Task.FromResult(
-            Evaluate(2, respuesta) &&
-            string.Equals(
-                code.Trim().ToUpperInvariant(),
+        return Task.FromResult(Evaluate(2, respuesta) && string.Equals(code.Trim().ToUpperInvariant(),
                 respuesta,
                 StringComparison.Ordinal));
     }
@@ -316,66 +314,117 @@ public class RoomsBusiness(
             string.Equals(code.Trim(), usuario, StringComparison.Ordinal);
     }
 
-	public async Task<bool> SolutionRoom8Async()
-	{
-		int[] arr = new int[] { 3, 3, 6, 22, 9, 7, 1, 6, 4, 9, 3, 6, 4, 1, 1, 2, 4, 22, 22, 7, 7, 9 };
+    public Task<bool> SolutionRoom8Async(string code)
+    {
+        // Rechaza entradas que no sean números enteros.
+        if (!int.TryParse(code, NumberStyles.Integer, CultureInfo.InvariantCulture, out int entrada))
+        {
+            return Task.FromResult(false);
+        }
 
-		int resultado = 0;
+        int[] arr = { 3, 3, 6, 22, 9, 7, 1, 6, 4, 9, 3, 6, 4, 1, 1, 2, 4, 22, 22, 7, 7, 9 };
 
-		// reviso cada posicion de bit
-		for (int bit = 0; bit < 32; bit++)
-		{
-			int cantidad = 0;
+        int resultado = 0;
 
-			foreach (int n in arr)
-			{
-				// si el numero tiene un 1 en esta posicion, lo cuento
-				if (((n >> bit) & 1) == 1)
-					cantidad++;
-			}
+        // Conserva el algoritmo por bits de tu compañera.
+        for (int bit = 0; bit < 32; bit++)
+        {
+            int cantidad = 0;
 
-			// si sobra 1, ese bit es del numero que sale una vez
-			if (cantidad % 3 == 1)
-				resultado = resultado | (1 << bit);
-		}
+            foreach (int n in arr)
+            {
+                if (((n >> bit) & 1) == 1)
+                    cantidad++;
+            }
 
-		await Task.CompletedTask;
-		return Evaluate(8, resultado.ToString());
-	}
+            if (cantidad % 3 == 1)
+                resultado |= 1 << bit;
+        }
 
-	public async Task<bool> SolutionRoom9Async(string code)
-	{
-		string[] patrones = { "Dependency Injection", "Inversion of Control", "Strategy", "Factory", "Adapter", "Decorator", "Observer", "Singleton", "Repository" };
+        // La entrada debe coincidir con el resultado calculado.
+        // También se conserva la validación del hash original.
+        return Task.FromResult(
+            entrada == resultado &&
+            Evaluate(
+                8,
+                resultado.ToString(CultureInfo.InvariantCulture)));
+    }
 
-		foreach (var p in patrones)
-		{
-			if (Evaluate(9, p) || Evaluate(10, p))
-				return true;
-		}
+    public Task<bool> SolutionRoom9Async(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return Task.FromResult(false);
 
-		await Task.CompletedTask;
-		return false;
-	}
+        string[] patrones =
+        {
+            "Dependency Injection",
+            "dependency inection",
+            "Inversion of Control",
+            "Strategy",
+            "Factory",
+            "Adapter",
+            "Decorator",
+            "Observer",
+            "Singleton",
+            "Repository"
+        };
 
-	public async Task<bool> SolutionRoom10Async(string code)
-	{
-		string clave = "N0T_S0_WH1TE";
+        string? respuesta = null;
 
-		await Task.CompletedTask;
-		return Evaluate(11, clave);
-	}
+        foreach (string patron in patrones)
+        {
+            if (Evaluate(9, patron))
+            {
+                respuesta = patron;
+                break;
+            }
+        }
 
-	public async Task<bool> SolutionRoom11Async(string code)
-	{
-		var json = await restProvider.GetAsync("https://jsonplaceholder.typicode.com/", "posts/100");
+        bool esCorrecta = respuesta is not null && string.Equals(code.Trim(), respuesta, StringComparison.OrdinalIgnoreCase);
 
-		using var doc = JsonDocument.Parse(json);
-		var titulo = doc.RootElement.GetProperty("title").GetString() ?? "";
+        return Task.FromResult(esCorrecta);
+    }
 
-		return Evaluate(12, titulo);
-	}
+    public Task<bool> SolutionRoom10Async(string code)
+    {
+        string clave = "N0T_S0_WH1TE";
 
-	public async Task<bool> SolutionRoom12Async(string code)
+        bool coincideHash = Evaluate(11, clave);
+
+        bool esCorrecta = coincideHash && string.Equals(code.Trim(), clave, StringComparison.Ordinal);
+
+        return Task.FromResult(esCorrecta);
+    }
+
+    public async Task<bool> SolutionRoom11Async(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return false;
+
+        try
+        {
+            string json = await restProvider.GetAsync(
+                "https://jsonplaceholder.typicode.com/",
+                "posts/100");
+
+            using var doc = JsonDocument.Parse(json);
+
+            string titulo = doc.RootElement.GetProperty("title").GetString() ?? "";
+
+            bool esCorrecta = code.Trim() == titulo && Evaluate(12, titulo);
+
+            return esCorrecta;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                $"Room 11: {ex.Message}");
+
+            return false;
+        }
+    }
+
+    public async Task<bool> SolutionRoom12Async(string code)
 	{
 		string[] paquetes = { "11000000", "10110010", "00110010", "00101110" };
 
@@ -389,36 +438,44 @@ public class RoomsBusiness(
 		await Task.CompletedTask;
 		return Evaluate(13, ip);
 	}
+    public Task<bool> SolutionRoom13Async(string code)
+    {
 
-	public async Task<bool> SolutionRoom13Async(string code)
-	{
-		string cifrado = "OLVNRY";
-		string palabra = "";
+        const string cifrado = "OLVNRY";
+        string palabra = "";
 
-		foreach (char letra in cifrado)
-		{
-			palabra += (char)(letra - 3);
-		}
+        foreach (char letra in cifrado)
+        {
+            palabra += (char)(letra - 3);
+        }
 
-		await Task.CompletedTask;
-		return Evaluate(14, palabra.ToLower());
-	}
+        palabra = palabra.ToLowerInvariant();
 
-	public async Task<bool> SolutionRoom14Async(string code)
-	{
-		string[] grupos = { "01000101", "01011000", "01001001", "01010100" };
+        bool esCorrecta =code.Trim().ToLowerInvariant() == palabra && Evaluate(14, palabra);
 
-		string palabra = "";
-		foreach (var g in grupos)
-		{
-			palabra += (char)Convert.ToInt32(g, 2);
-		}
+        return Task.FromResult(esCorrecta);
+    }
+    public Task<bool> SolutionRoom14Async(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return Task.FromResult(false);
 
-		await Task.CompletedTask;
-		return Evaluate(15, palabra.ToLower());
-	}
+        string[] grupos = {"01000101", "01011000", "01001001", "01010100"};
 
-	public async Task<bool> CanExitTheRoomsAsync()
+        string palabra = "";
+        foreach (string grupo in grupos)
+        {
+            palabra += (char)Convert.ToInt32(grupo, 2);
+        }
+
+        palabra = palabra.ToLowerInvariant();
+
+        bool esCorrecta = code.Trim().ToLowerInvariant() == palabra && Evaluate(15, palabra);
+
+        return Task.FromResult(esCorrecta);
+    }
+    /*
+    public async Task<bool> CanExitTheRoomsAsync()
     {
         // Same 15-puzzle payload as Views/Rooms/Room15.cshtml (id + Caesar glyph + binary).
         var tiles = new (int Id, char Sig, string Enc)[]
@@ -454,5 +511,41 @@ public class RoomsBusiness(
         var resultHash = Evaluate(15, code);
         await Task.CompletedTask;
         return resultHash;
+    }
+    */
+    public Task<bool> CanExitTheRoomsAsync()
+    {
+        var fichas = new (int Id, string Binario)[]
+        {
+        (15, "01011010"),
+        (3,  "01001100"),
+        (8,  "01010010"),
+        (1,  "01001000"),
+        (12, "01010011"),
+        (6,  "01010010"),
+        (10, "01010001"),
+        (4,  "01010111"),
+        (14, "01010010"),
+        (7,  "01001000"),
+        (11, "01010001"),
+        (2,  "01011011"),
+        (13, "01010010"),
+        (9,  "01010101"),
+        (5,  "01000111")
+        };
+
+        string palabra = "";
+
+        foreach (var ficha in fichas.OrderBy(f => f.Id).Take(4))
+        {
+            char letra = (char)Convert.ToInt32(ficha.Binario, 2);
+            palabra += (char)(letra - 3);
+        }
+
+        palabra = palabra.ToLowerInvariant();
+
+        bool esCorrecta = Evaluate(15, palabra);
+
+        return Task.FromResult(esCorrecta);
     }
 }

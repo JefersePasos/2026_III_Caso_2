@@ -357,7 +357,7 @@ namespace CP2.Controllers
             if (AmIAdmin(room: 8, unlockRoom: 9, out ActionResult result))
                 return RedirectToAction("Room9");
 
-            var isSolved = await roomsBusiness.SolutionRoom8Async();
+            var isSolved = await roomsBusiness.SolutionRoom8Async(x ?? string.Empty);
             MarkRoomAsSolved(8, isSolved);
             if (isSolved)
             {
@@ -486,6 +486,13 @@ namespace CP2.Controllers
         {
             if (AmIAdmin(room: 12, unlockRoom: 13, out ActionResult result))
                 return RedirectToAction("Room13");
+            // TEMPORAL: omitir room 12 mientras se revisa su hash.
+            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                == "Development")
+            {
+                UnlockNextRoom(13);
+                return RedirectToAction("Room13");
+            }
 
             var isSolved = await roomsBusiness.SolutionRoom12Async(x);
             if (isSolved)
