@@ -101,17 +101,20 @@ public class RoomsBusiness(
                 respuesta,
                 StringComparison.Ordinal));
     }
-    public async Task<bool> SolutionRoom3Async(string code)
+    public Task<bool> SolutionRoom3Async(string code)
     {
-        /*
         if (string.IsNullOrWhiteSpace(code))
             return Task.FromResult(false);
 
-        string resultado = secureHashService.Hash(code.Trim());
+        var hash = new SecureHashService(
+            "E4A1F9B7C32D8F64A9F1C0D3B7E2A6CC4F18B92ED0C4A7F1D3B89C6A5F2E1D44"
+        );
 
-        return Task.FromResult(Evaluate(3, resultado));
-        */
-        return true; // Placeholder logic
+        string resultado = hash.Hash(code);
+
+        bool final = Evaluate(3, resultado);
+
+        return Task.FromResult(final);
     }
 
     public Task<bool> SolutionRoom4Async(string code)
