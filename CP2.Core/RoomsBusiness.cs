@@ -65,13 +65,29 @@ public class RoomsBusiness(
         //var resultApi = await CallApiAsync("test", code);
         return (resultHash); // && resultApi);
     }
-
-    public async Task<bool> SolutionIndexAsync(string code)
+    public Task<bool> SolutionIndexAsync(string code)
     {
-        // solucion aqui
-        var resultHash = Evaluate(0, code);
-        //var resultApi = await CallApiAsync("test", code);
-        return (resultHash);// && resultApi);
+        string Buscar(string actual, string restantes)
+        {
+            if (restantes.Length == 0)
+                return Evaluate(0, actual) ? actual : "";
+
+            for (int i = 0; i < restantes.Length; i++)
+            {
+                string resultado = Buscar(actual + restantes[i],restantes.Remove(i, 1));
+
+                if (resultado != "")
+                    return resultado;
+            }
+
+            return "";
+        }
+
+        string respuesta = Buscar("", "VZGREKQ");
+
+        bool esCorrecta = code.Trim().ToUpperInvariant() == respuesta;
+
+        return Task.FromResult(esCorrecta);
     }
 
     public Task<bool> SolutionRoom1Async(int x)
@@ -95,9 +111,7 @@ public class RoomsBusiness(
         foreach (string sigla in siglas)
             respuesta += sigla[0];
 
-        return Task.FromResult(Evaluate(2, respuesta) && string.Equals(code.Trim().ToUpperInvariant(),
-                respuesta,
-                StringComparison.Ordinal));
+        return Task.FromResult(Evaluate(2, respuesta) && string.Equals(code.Trim().ToUpperInvariant(),respuesta,StringComparison.Ordinal));
     }
     public Task<bool> SolutionRoom3Async(string code)
     {
@@ -293,9 +307,7 @@ public class RoomsBusiness(
 
         double resultado = inicio.Handle(1);
 
-        return Task.FromResult(
-            num == resultado &&
-            Evaluate(6, resultado.ToString(CultureInfo.InvariantCulture)));
+        return Task.FromResult(num == resultado && Evaluate(6, resultado.ToString(CultureInfo.InvariantCulture)));
     }
 
     public async Task<bool> SolutionRoom7Async(string code)
@@ -303,15 +315,10 @@ public class RoomsBusiness(
         if (string.IsNullOrWhiteSpace(code))
             return false;
 
-        var nombres = await context.Users
-            .Select(x => x.Name)
-            .ToListAsync();
+        var nombres = await context.Users.Select(x => x.Name).ToListAsync();
+        string? usuario = nombres.FirstOrDefault(nombre => Evaluate(7, nombre));
 
-        string? usuario = nombres
-            .FirstOrDefault(nombre => Evaluate(7, nombre));
-
-        return usuario is not null &&
-            string.Equals(code.Trim(), usuario, StringComparison.Ordinal);
+        return usuario is not null &&string.Equals(code.Trim(), usuario, StringComparison.Ordinal);
     }
 
     public Task<bool> SolutionRoom8Async(string code)
@@ -343,11 +350,7 @@ public class RoomsBusiness(
 
         // La entrada debe coincidir con el resultado calculado.
         // También se conserva la validación del hash original.
-        return Task.FromResult(
-            entrada == resultado &&
-            Evaluate(
-                8,
-                resultado.ToString(CultureInfo.InvariantCulture)));
+        return Task.FromResult(entrada == resultado && Evaluate(8, resultado.ToString(CultureInfo.InvariantCulture)));
     }
 
     public Task<bool> SolutionRoom9Async(string code)
@@ -370,7 +373,6 @@ public class RoomsBusiness(
         };
 
         string? respuesta = null;
-
         foreach (string patron in patrones)
         {
             if (Evaluate(9, patron))
@@ -388,11 +390,8 @@ public class RoomsBusiness(
     public Task<bool> SolutionRoom10Async(string code)
     {
         string clave = "N0T_S0_WH1TE";
-
         bool coincideHash = Evaluate(11, clave);
-
         bool esCorrecta = coincideHash && string.Equals(code.Trim(), clave, StringComparison.Ordinal);
-
         return Task.FromResult(esCorrecta);
     }
 
@@ -403,14 +402,10 @@ public class RoomsBusiness(
 
         try
         {
-            string json = await restProvider.GetAsync(
-                "https://jsonplaceholder.typicode.com/",
-                "posts/100");
+            string json = await restProvider.GetAsync("https://jsonplaceholder.typicode.com/", "posts/100");
 
             using var doc = JsonDocument.Parse(json);
-
             string titulo = doc.RootElement.GetProperty("title").GetString() ?? "";
-
             bool esCorrecta = code.Trim() == titulo && Evaluate(12, titulo);
 
             return esCorrecta;
