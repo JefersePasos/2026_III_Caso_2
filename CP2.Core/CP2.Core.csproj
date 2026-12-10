@@ -15,4 +15,10 @@
     <ProjectReference Include="..\CP2.Data\CP2.Data.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<ProjectReference Include="..\CP2.COR\CP2.COR.csproj" />
+	</ItemGroup>
+
+  <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
+
 </Project>

@@ -89,6 +89,7 @@ public partial class FoodbankContext : DbContext
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasKey(e => e.UserId).HasName("PK__Users__1788CC4C57E0A157");
+            entity.Property(e => e.Name).HasColumnName("Username").HasMaxLength(50);
 
             //entity.HasIndex(e => e.Username, "UQ__Users__536C85E47B5361CF").IsUnique();
 
